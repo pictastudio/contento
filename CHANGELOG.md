@@ -2,6 +2,29 @@
 
 All notable changes to `contento` will be documented in this file.
 
+## v0.10.2 - 2026-05-19
+
+### What's Changed
+
+This patch release adds Laravel 13 compatibility, updates the Laravel package testing stack, and keeps Contento's default-locale slug and base-column behavior stable with the newer translatable release.
+
+### Fixes
+
+- Preserved Contento's default-locale base-column synchronization for translated fields while using `pictastudio/translatable` v0.2.2.
+- Reworked menu item validation and tree path timing to avoid Laravel 13 model boot recursion with the tree package.
+- Re-merged package config after deferred Testbench configuration so partial host overrides still inherit nested defaults.
+
+### Tooling
+
+- Added Laravel 13 support to the Illuminate contract constraint and updated the dev stack for Orchestra Testbench 11, Pest Laravel 4.1, and current Collision.
+- Increased the package Pest scripts to a 1G PHP memory limit for the full Laravel 13 test suite.
+
+### Tests
+
+- Verified the package test suite against Laravel 13 with `composer test -- --colors=never`.
+
+**Full Changelog**: https://github.com/pictastudio/contento/compare/v0.10.1...v0.10.2
+
 ## v0.10.1 - 2026-05-14
 
 ### What's Changed
