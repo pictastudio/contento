@@ -8,17 +8,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use PictaStudio\Contento\Events\{GalleryItemCreated, GalleryItemDeleted, GalleryItemUpdated};
 use PictaStudio\Contento\Models\Scopes\{Active, InDateRange};
 use PictaStudio\Contento\Support\GalleryItemImage;
-use PictaStudio\Contento\Traits\HasAuthors;
+use PictaStudio\Contento\Traits\{ContentoTranslatable, HasAuthors};
 use PictaStudio\Translatable\Contracts\Translatable as TranslatableContract;
-use PictaStudio\Translatable\Translatable;
 
 use function PictaStudio\Contento\Helpers\Functions\resolve_model;
 
 class GalleryItem extends Model implements TranslatableContract
 {
     use HasAuthors;
+    use ContentoTranslatable;
     use HasFactory;
-    use Translatable;
 
     public array $translatedAttributes = ['title', 'subtitle', 'description'];
 

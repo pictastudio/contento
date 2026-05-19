@@ -2,11 +2,11 @@
 
 namespace PictaStudio\Contento\Traits;
 
-use PictaStudio\Translatable\{Translatable, Translation};
+use PictaStudio\Translatable\Translation;
 
 trait HasSerializedTranslatableAttributes
 {
-    use Translatable {
+    use ContentoTranslatable {
         getTranslationValue as protected getStoredTranslationValue;
         setTranslationValue as protected setStoredTranslationValue;
     }

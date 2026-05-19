@@ -6,8 +6,6 @@ use Illuminate\Validation\Rule;
 use PictaStudio\Contento\Validations\Concerns\InteractsWithTranslatableRules;
 use PictaStudio\Contento\Validations\Contracts\MenuItemValidationRules;
 
-use function PictaStudio\Contento\Helpers\Functions\resolve_model;
-
 class MenuItemValidation implements MenuItemValidationRules
 {
     use InteractsWithTranslatableRules;
@@ -74,6 +72,6 @@ class MenuItemValidation implements MenuItemValidationRules
 
     private function tableFor(string $model): string
     {
-        return (new (resolve_model($model)))->getTable();
+        return (string) config("contento.table_names.{$model}s", $model . 's');
     }
 }

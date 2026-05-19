@@ -8,9 +8,8 @@ use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany, MorphToMany};
 use PictaStudio\Contento\Events\{ContentTagCreated, ContentTagDeleted, ContentTagUpdated};
 use PictaStudio\Contento\Models\Scopes\{Active, InDateRange};
 use PictaStudio\Contento\Support\CatalogImage;
-use PictaStudio\Contento\Traits\{EnsuresSlug, HasAuthors, HasContentTags, ResolvesRouteBindingByIdOrSlug, ResolvesSlugSource, SyncsTranslatedSlugs};
+use PictaStudio\Contento\Traits\{ContentoTranslatable, EnsuresSlug, HasAuthors, HasContentTags, ResolvesRouteBindingByIdOrSlug, ResolvesSlugSource, SyncsTranslatedSlugs};
 use PictaStudio\Translatable\Contracts\Translatable as TranslatableContract;
-use PictaStudio\Translatable\Translatable;
 use Spatie\Sluggable\{HasSlug, SlugOptions};
 
 use function PictaStudio\Contento\Helpers\Functions\resolve_model;
@@ -25,7 +24,7 @@ class ContentTag extends Model implements TranslatableContract
     use ResolvesRouteBindingByIdOrSlug;
     use ResolvesSlugSource;
     use SyncsTranslatedSlugs;
-    use Translatable;
+    use ContentoTranslatable;
 
     public array $translatedAttributes = ['name', 'slug', 'abstract', 'description'];
 

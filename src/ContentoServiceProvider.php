@@ -50,10 +50,14 @@ class ContentoServiceProvider extends PackageServiceProvider
     public function packageRegistered(): void
     {
         $this->mergeContentoConfig();
+        $this->app->booted(function (): void {
+            $this->mergeContentoConfig();
+        });
     }
 
     public function packageBooted(): void
     {
+        $this->mergeContentoConfig();
         $this->registerPublishableAssets();
         $this->registerApiRoutes();
         $this->bindValidationClasses();

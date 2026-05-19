@@ -7,9 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use PictaStudio\Contento\Events\{MenuCreated, MenuDeleted, MenuUpdated};
 use PictaStudio\Contento\Models\Scopes\{Active, InDateRange};
-use PictaStudio\Contento\Traits\{EnsuresSlug, HasAuthors, ResolvesRouteBindingByIdOrSlug, ResolvesSlugSource, SyncsTranslatedSlugs};
+use PictaStudio\Contento\Traits\{ContentoTranslatable, EnsuresSlug, HasAuthors, ResolvesRouteBindingByIdOrSlug, ResolvesSlugSource, SyncsTranslatedSlugs};
 use PictaStudio\Translatable\Contracts\Translatable as TranslatableContract;
-use PictaStudio\Translatable\Translatable;
 use Spatie\Sluggable\{HasSlug, SlugOptions};
 
 use function PictaStudio\Contento\Helpers\Functions\resolve_model;
@@ -23,7 +22,7 @@ class Menu extends Model implements TranslatableContract
     use ResolvesRouteBindingByIdOrSlug;
     use ResolvesSlugSource;
     use SyncsTranslatedSlugs;
-    use Translatable;
+    use ContentoTranslatable;
 
     public array $translatedAttributes = ['title', 'slug'];
 

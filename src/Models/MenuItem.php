@@ -8,9 +8,8 @@ use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany};
 use Nevadskiy\Tree\AsTree;
 use PictaStudio\Contento\Events\{MenuItemCreated, MenuItemDeleted, MenuItemUpdated};
 use PictaStudio\Contento\Models\Scopes\{Active, InDateRange};
-use PictaStudio\Contento\Traits\{EnsuresSlug, HasAuthors, ResolvesRouteBindingByIdOrSlug, ResolvesSlugSource, SyncsTranslatedSlugs};
+use PictaStudio\Contento\Traits\{ContentoTranslatable, EnsuresSlug, HasAuthors, ResolvesRouteBindingByIdOrSlug, ResolvesSlugSource, SyncsTranslatedSlugs};
 use PictaStudio\Translatable\Contracts\Translatable as TranslatableContract;
-use PictaStudio\Translatable\Translatable;
 use Spatie\Sluggable\{HasSlug, SlugOptions};
 
 use function PictaStudio\Contento\Helpers\Functions\resolve_model;
@@ -25,7 +24,7 @@ class MenuItem extends Model implements TranslatableContract
     use ResolvesRouteBindingByIdOrSlug;
     use ResolvesSlugSource;
     use SyncsTranslatedSlugs;
-    use Translatable;
+    use ContentoTranslatable;
 
     public array $translatedAttributes = ['title', 'slug', 'link'];
 
@@ -57,6 +56,11 @@ class MenuItem extends Model implements TranslatableContract
             Active::class => new Active,
             'visible_date_range' => new InDateRange('visible_date_from', 'visible_date_to'),
         ]);
+    }
+
+    protected static function shouldAssignPathDuringInsert(): bool
+    {
+        return false;
     }
 
     public function getSlugOptions(): SlugOptions

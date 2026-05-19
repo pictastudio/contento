@@ -6,9 +6,8 @@ use Illuminate\Database\Eloquent\{Factories\HasFactory, Model};
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use PictaStudio\Contento\Events\{GalleryCreated, GalleryDeleted, GalleryUpdated};
 use PictaStudio\Contento\Models\Scopes\Active;
-use PictaStudio\Contento\Traits\{EnsuresSlug, HasAuthors, ResolvesRouteBindingByIdOrSlug, ResolvesSlugSource, SyncsTranslatedSlugs};
+use PictaStudio\Contento\Traits\{ContentoTranslatable, EnsuresSlug, HasAuthors, ResolvesRouteBindingByIdOrSlug, ResolvesSlugSource, SyncsTranslatedSlugs};
 use PictaStudio\Translatable\Contracts\Translatable as TranslatableContract;
-use PictaStudio\Translatable\Translatable;
 use Spatie\Sluggable\{HasSlug, SlugOptions};
 
 use function PictaStudio\Contento\Helpers\Functions\resolve_model;
@@ -24,7 +23,7 @@ class Gallery extends Model implements TranslatableContract
     }
     use ResolvesSlugSource;
     use SyncsTranslatedSlugs;
-    use Translatable;
+    use ContentoTranslatable;
 
     public array $translatedAttributes = ['title', 'slug', 'abstract'];
 
