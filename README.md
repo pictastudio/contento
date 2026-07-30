@@ -32,6 +32,19 @@ php artisan migrate
 
 If you are upgrading from an earlier release, publish the latest package migrations again before running `php artisan migrate`. Recent upgrades add the `menu_items.path`, `menu_items.sort_order`, and `faqs.sort_order` columns through package migrations.
 
+Contento can upsert optional default settings from `contento.settings.default_records` at any time:
+
+```bash
+php artisan contento:settings:seed
+```
+
+If you prefer migration-time default settings seeding, publish the optional migration:
+
+```bash
+php artisan vendor:publish --tag="contento-default-settings"
+php artisan migrate
+```
+
 You can publish the config file with:
 
 ```bash

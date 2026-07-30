@@ -5,7 +5,7 @@ namespace PictaStudio\Contento;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
-use PictaStudio\Contento\Commands\InstallCommand;
+use PictaStudio\Contento\Commands\{InstallCommand, SeedDefaultSettingsCommand};
 use Spatie\LaravelPackageTools\{Package, PackageServiceProvider};
 
 class ContentoServiceProvider extends PackageServiceProvider
@@ -37,7 +37,10 @@ class ContentoServiceProvider extends PackageServiceProvider
                 'create_galleries_table',
                 'create_gallery_items_table',
             ])
-            ->hasCommands(InstallCommand::class);
+            ->hasCommands([
+                InstallCommand::class,
+                SeedDefaultSettingsCommand::class,
+            ]);
     }
 
     public function registeringPackage(): void

@@ -148,7 +148,8 @@ return [
     | Settings
     |--------------------------------------------------------------------------
     |
-    | Optional default settings records used by the publishable migration.
+    | Optional default settings records used by the console seeder and the
+    | publishable migration.
     |
     */
     'settings' => [
