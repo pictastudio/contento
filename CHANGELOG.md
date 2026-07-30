@@ -2,6 +2,33 @@
 
 All notable changes to `contento` will be documented in this file.
 
+## v0.11.0 - 2026-07-30
+
+### What's Changed
+
+This minor release adds project- and resource-level control over slug regeneration and API editability while preserving existing defaults and making explicit localized slugs reliable across normal and bulk writes.
+
+### Features
+
+- Added global slug regeneration and API editability settings with optional per-resource overrides for every slug-enabled Contento resource.
+- Added configurable slug input support across create, update, localized payloads, and supported FAQ and menu-item bulk upserts, with `422` validation responses when editing is disabled.
+- Made explicit API slugs take precedence for the current save while allowing later updates to resume automatic regeneration.
+
+### Fixes
+
+- Preserved explicitly supplied localized slugs during translated saves and kept automatic uniqueness suffixes for conflicting values.
+- Kept metadata slugs stable by default and removed controller-specific regeneration so model and API writes follow the same configuration.
+
+### Tooling
+
+- Documented slug configuration, resource overrides, default behavior, and API semantics in the README.
+
+### Tests
+
+- Added feature coverage for configuration merging, global and resource overrides, base and translated regeneration, explicit slug precedence, uniqueness, and normal, localized, and bulk validation behavior.
+
+**Full Changelog**: https://github.com/pictastudio/contento/compare/v0.10.3...v0.11.0
+
 ## v0.10.3 - 2026-07-30
 
 ### What's Changed
