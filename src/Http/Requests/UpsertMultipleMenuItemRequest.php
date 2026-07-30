@@ -119,7 +119,7 @@ class UpsertMultipleMenuItemRequest extends FormRequest
                     return $menuItemPayload;
                 }
 
-                return $this->prepareTranslatablePayload($menuItemPayload, ['title', 'link']);
+                return $this->prepareTranslatablePayload($menuItemPayload, ['title', 'slug', 'link']);
             })
             ->all();
 

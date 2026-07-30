@@ -4,13 +4,14 @@ namespace PictaStudio\Contento\Validations;
 
 use Illuminate\Validation\Rule;
 use PictaStudio\Contento\Support\CatalogImage;
-use PictaStudio\Contento\Validations\Concerns\{InteractsWithTranslatableRules, ValidatesSeoMetadata};
+use PictaStudio\Contento\Validations\Concerns\{InteractsWithSlugRules, InteractsWithTranslatableRules, ValidatesSeoMetadata};
 use PictaStudio\Contento\Validations\Contracts\PageValidationRules;
 
 use function PictaStudio\Contento\Helpers\Functions\resolve_model;
 
 class PageValidation implements PageValidationRules
 {
+    use InteractsWithSlugRules;
     use InteractsWithTranslatableRules;
     use ValidatesSeoMetadata;
 
@@ -18,7 +19,7 @@ class PageValidation implements PageValidationRules
     {
         return [
             'title' => ['sometimes', 'string', 'max:255'],
-            'slug' => ['sometimes', 'filled', 'string', 'max:255'],
+            'slug' => $this->slugRules('page'),
             'type' => ['nullable', 'string'],
             'active' => ['boolean'],
             'important' => ['boolean'],
@@ -34,7 +35,7 @@ class PageValidation implements PageValidationRules
             'tag_ids.*' => ['integer', Rule::exists($this->tableFor('content_tag'), 'id')],
             ...$this->translatableLocaleRules([
                 'title' => ['sometimes', 'string', 'max:255'],
-                'slug' => ['sometimes', 'filled', 'string', 'max:255'],
+                'slug' => $this->slugRules('page'),
                 'abstract' => ['sometimes', 'nullable', 'string'],
                 'content' => ['sometimes', 'nullable', 'array'],
             ], ['title', 'slug', 'abstract', 'content']),
@@ -45,7 +46,7 @@ class PageValidation implements PageValidationRules
     {
         return [
             'title' => ['sometimes', 'string', 'max:255'],
-            'slug' => ['sometimes', 'filled', 'string', 'max:255'],
+            'slug' => $this->slugRules('page'),
             'type' => ['nullable', 'string'],
             'active' => ['boolean'],
             'important' => ['boolean'],
@@ -61,7 +62,7 @@ class PageValidation implements PageValidationRules
             'tag_ids.*' => ['integer', Rule::exists($this->tableFor('content_tag'), 'id')],
             ...$this->translatableLocaleRules([
                 'title' => ['sometimes', 'string', 'max:255'],
-                'slug' => ['sometimes', 'filled', 'string', 'max:255'],
+                'slug' => $this->slugRules('page'),
                 'abstract' => ['sometimes', 'nullable', 'string'],
                 'content' => ['sometimes', 'nullable', 'array'],
             ], ['title', 'slug', 'abstract', 'content']),

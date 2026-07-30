@@ -68,9 +68,12 @@ class Page extends Model implements TranslatableContract
 
     public function getSlugOptions(): SlugOptions
     {
-        return SlugOptions::create()
-            ->generateSlugsFrom(fn (self $model): string => $model->resolveSlugSource('title'))
-            ->saveSlugsTo('slug');
+        return $this->contentoSlugOptions(
+            SlugOptions::create()
+                ->generateSlugsFrom(fn (self $model): string => $model->resolveSlugSource('title'))
+                ->saveSlugsTo('slug'),
+            'page',
+        );
     }
 
     public function getTable(): string

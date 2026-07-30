@@ -24,6 +24,10 @@ final class ContentoConfigMergeTest extends TestCase
         $this->assertSame(100, config('contento.routes.api.v1.pagination.max_per_page'));
         $this->assertTrue(config('contento.routes.api.enable'));
         $this->assertFalse(config('contento.routes.api.json_resource_enable_wrapping'));
+        $this->assertTrue(config('contento.slugs.regenerate_on_update'));
+        $this->assertTrue(config('contento.slugs.editable_via_api'));
+        $this->assertFalse(config('contento.slugs.resources.metadata.regenerate_on_update'));
+        $this->assertFalse(config('contento.slugs.resources.menu.editable_via_api'));
     }
 
     #[WithConfig('contento', [

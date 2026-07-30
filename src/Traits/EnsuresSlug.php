@@ -3,6 +3,7 @@
 namespace PictaStudio\Contento\Traits;
 
 use Illuminate\Database\Eloquent\Model;
+use PictaStudio\Contento\Support\SlugConfiguration;
 use Spatie\Sluggable\SlugOptions;
 
 trait EnsuresSlug
@@ -15,32 +16,55 @@ trait EnsuresSlug
             }
 
             $slugOptions = $model->getSlugOptions();
+            $model->slugOptions = $slugOptions;
+            $hasExplicitSlugInput = method_exists($model, 'hasExplicitSlugInput')
+                && $model->hasExplicitSlugInput();
+            $hasExplicitSlugForCurrentLocale = method_exists($model, 'hasExplicitSlugForCurrentLocale')
+                && $model->hasExplicitSlugForCurrentLocale();
 
-            if ($slugOptions->skipGenerate) {
+            if ($slugOptions->skipGenerate && !$hasExplicitSlugInput) {
                 return;
             }
 
-            if ($model->exists && !$slugOptions->generateSlugsOnUpdate) {
-                return;
-            }
+            $lifecycleAllowsGeneration = $model->exists
+                ? $slugOptions->generateSlugsOnUpdate
+                : $slugOptions->generateSlugsOnCreate;
 
-            if (!$model->exists && !$slugOptions->generateSlugsOnCreate) {
+            if (!$lifecycleAllowsGeneration && !$hasExplicitSlugInput) {
                 return;
             }
 
             $slugField = $slugOptions->slugField;
-            if ($slugOptions->preventOverwrite && $model->{$slugField} !== null) {
-                return;
-            }
 
-            if ($model->resolveSlugSourceForOptions($slugOptions) !== '') {
+            if ($hasExplicitSlugForCurrentLocale) {
+                $explicitSlug = $model->normalizeSlugSource($model->{$slugField});
+
+                if ($explicitSlug !== '' && method_exists($model, 'makeSlugUnique')) {
+                    $model->{$slugField} = $model->makeSlugUnique($explicitSlug);
+                }
+            } elseif (
+                $lifecycleAllowsGeneration
+                && !$slugOptions->skipGenerate
+                && (!$slugOptions->preventOverwrite || $model->{$slugField} === null)
+                && $model->resolveSlugSourceForOptions($slugOptions) !== ''
+            ) {
                 $model->generateSlug();
             }
 
             if (method_exists($model, 'syncTranslatedSlugs')) {
-                $model->syncTranslatedSlugs();
+                $model->syncTranslatedSlugs($lifecycleAllowsGeneration);
             }
         });
+    }
+
+    protected function contentoSlugOptions(SlugOptions $slugOptions, string $resource): SlugOptions
+    {
+        return SlugConfiguration::apply(
+            $slugOptions,
+            $resource,
+            method_exists($this, 'hasExplicitSlugForCurrentLocale')
+                && $this->hasExplicitSlugForCurrentLocale(),
+        );
     }
 
     protected function resolveSlugSourceForOptions(SlugOptions $slugOptions): string

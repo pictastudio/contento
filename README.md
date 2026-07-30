@@ -75,6 +75,21 @@ return [
         'content_taggables' => 'content_taggables',
         'settings' => 'settings',
     ],
+    'slugs' => [
+        'regenerate_on_update' => env('CONTENTO_SLUGS_REGENERATE_ON_UPDATE', true),
+        'editable_via_api' => env('CONTENTO_SLUGS_EDITABLE_VIA_API', true),
+        'resources' => [
+            'metadata' => [
+                'regenerate_on_update' => false,
+            ],
+            'menu' => [
+                'editable_via_api' => false,
+            ],
+            'menu_item' => [
+                'editable_via_api' => false,
+            ],
+        ],
+    ],
     'routes' => [
         'api' => [
             'v1' => [
@@ -114,6 +129,27 @@ All endpoints return JSON responses using Laravel API Resources.
 Pages accept a nullable `metadata` object for structured page metadata such as SEO fields.
 
 Pages support `include=content_tags` on list and show endpoints to return associated content tags.
+
+### Slug configuration
+
+Slug behavior is configurable globally and per resource through `contento.slugs`.
+The supported resource keys match `contento.models`: `page`, `menu`,
+`menu_item`, `faq_category`, `faq`, `mail_form`, `modal`, `content_tag`,
+`metadata`, and `gallery`.
+
+- `regenerate_on_update` controls whether changing a resource title or name
+  regenerates its slug. Slugs are still generated on create when omitted.
+- `editable_via_api` controls slug input on create, update, localized payloads,
+  and supported bulk upserts. When disabled, supplied slug fields return a
+  `422 Unprocessable Entity` validation response.
+- Values under `resources` override their global counterpart. The packaged
+  defaults preserve existing behavior: metadata slugs remain stable on update,
+  while menu and menu-item slugs are not editable through the API.
+
+An explicit API slug takes precedence for the current save, including localized
+slugs. A later update that omits the slug follows `regenerate_on_update` again.
+Slug output, filtering, and route binding remain available regardless of API
+editability.
 
 ### Common list query parameters
 

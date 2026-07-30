@@ -61,13 +61,7 @@ class MetadataController extends BaseController
     {
         $this->authorizeIfConfigured('update', $metadata);
 
-        $validated = $request->validated();
-
-        if (!array_key_exists('slug', $validated) && array_key_exists('name', $validated)) {
-            $metadata->slug = null;
-        }
-
-        $metadata->update($validated);
+        $metadata->update($request->validated());
 
         return MetadataResource::make($metadata->refresh());
     }

@@ -5,7 +5,7 @@ namespace PictaStudio\Contento\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use PictaStudio\Contento\Events\{MetadataCreated, MetadataDeleted, MetadataUpdated};
-use PictaStudio\Contento\Traits\{EnsuresSlug, ResolvesRouteBindingByIdOrSlug};
+use PictaStudio\Contento\Traits\{EnsuresSlug, ResolvesRouteBindingByIdOrSlug, TracksExplicitSlugInput};
 use Spatie\Sluggable\{HasSlug, SlugOptions};
 
 class Metadata extends Model
@@ -14,6 +14,7 @@ class Metadata extends Model
     use HasFactory;
     use HasSlug;
     use ResolvesRouteBindingByIdOrSlug;
+    use TracksExplicitSlugInput;
 
     protected $guarded = ['id'];
 
@@ -32,10 +33,19 @@ class Metadata extends Model
 
     public function getSlugOptions(): SlugOptions
     {
-        return SlugOptions::create()
-            ->generateSlugsFrom('name')
-            ->saveSlugsTo('slug')
-            ->preventOverwrite();
+        return $this->contentoSlugOptions(
+            SlugOptions::create()
+                ->generateSlugsFrom('name')
+                ->saveSlugsTo('slug'),
+            'metadata',
+        );
+    }
+
+    public function fill(array $attributes)
+    {
+        $this->rememberExplicitSlugInput($attributes);
+
+        return parent::fill($attributes);
     }
 
     public function getTable(): string

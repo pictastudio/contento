@@ -3,13 +3,14 @@
 namespace PictaStudio\Contento\Validations;
 
 use Illuminate\Validation\Rule;
-use PictaStudio\Contento\Validations\Concerns\InteractsWithTranslatableRules;
+use PictaStudio\Contento\Validations\Concerns\{InteractsWithSlugRules, InteractsWithTranslatableRules};
 use PictaStudio\Contento\Validations\Contracts\FaqValidationRules;
 
 use function PictaStudio\Contento\Helpers\Functions\resolve_model;
 
 class FaqValidation implements FaqValidationRules
 {
+    use InteractsWithSlugRules;
     use InteractsWithTranslatableRules;
 
     public function getStoreValidationRules(): array
@@ -17,7 +18,7 @@ class FaqValidation implements FaqValidationRules
         return [
             'faq_category_id' => ['nullable', Rule::exists($this->tableFor('faq_category'), 'id')],
             'title' => ['sometimes', 'string', 'max:255'],
-            'slug' => ['sometimes', 'filled', 'string', 'max:255'],
+            'slug' => $this->slugRules('faq'),
             'active' => ['boolean'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
             'visible_date_from' => ['nullable', 'date'],
@@ -27,7 +28,7 @@ class FaqValidation implements FaqValidationRules
             'tag_ids.*' => ['integer', Rule::exists($this->tableFor('content_tag'), 'id')],
             ...$this->translatableLocaleRules([
                 'title' => ['sometimes', 'string', 'max:255'],
-                'slug' => ['sometimes', 'filled', 'string', 'max:255'],
+                'slug' => $this->slugRules('faq'),
                 'content' => ['sometimes', 'nullable', 'string'],
             ], ['title', 'slug', 'content']),
         ];
@@ -38,7 +39,7 @@ class FaqValidation implements FaqValidationRules
         return [
             'faq_category_id' => ['nullable', Rule::exists($this->tableFor('faq_category'), 'id')],
             'title' => ['sometimes', 'string', 'max:255'],
-            'slug' => ['sometimes', 'filled', 'string', 'max:255'],
+            'slug' => $this->slugRules('faq'),
             'active' => ['boolean'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
             'visible_date_from' => ['nullable', 'date'],
@@ -48,7 +49,7 @@ class FaqValidation implements FaqValidationRules
             'tag_ids.*' => ['integer', Rule::exists($this->tableFor('content_tag'), 'id')],
             ...$this->translatableLocaleRules([
                 'title' => ['sometimes', 'string', 'max:255'],
-                'slug' => ['sometimes', 'filled', 'string', 'max:255'],
+                'slug' => $this->slugRules('faq'),
                 'content' => ['sometimes', 'nullable', 'string'],
             ], ['title', 'slug', 'content']),
         ];
@@ -62,7 +63,7 @@ class FaqValidation implements FaqValidationRules
             'faqs.*.id' => ['nullable', 'integer'],
             'faqs.*.faq_category_id' => ['nullable', Rule::exists($this->tableFor('faq_category'), 'id')],
             'faqs.*.title' => ['sometimes', 'string', 'max:255'],
-            'faqs.*.slug' => ['sometimes', 'filled', 'string', 'max:255'],
+            'faqs.*.slug' => $this->slugRules('faq'),
             'faqs.*.active' => ['boolean'],
             'faqs.*.sort_order' => ['sometimes', 'integer', 'min:0'],
             'faqs.*.visible_date_from' => ['nullable', 'date'],
@@ -74,7 +75,7 @@ class FaqValidation implements FaqValidationRules
 
         foreach ($this->translatableLocales() as $locale) {
             $rules["faqs.*.{$locale}.title"] = ['sometimes', 'string', 'max:255'];
-            $rules["faqs.*.{$locale}.slug"] = ['sometimes', 'filled', 'string', 'max:255'];
+            $rules["faqs.*.{$locale}.slug"] = $this->slugRules('faq');
             $rules["faqs.*.{$locale}.content"] = ['sometimes', 'nullable', 'string'];
         }
 

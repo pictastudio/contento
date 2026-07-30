@@ -39,6 +39,6 @@ class StoreMenuItemRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->prepareTranslatableInput(['title', 'link']);
+        $this->prepareTranslatableInput(['title', 'slug', 'link']);
     }
 }

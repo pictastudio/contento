@@ -2,18 +2,19 @@
 
 namespace PictaStudio\Contento\Validations;
 
-use PictaStudio\Contento\Validations\Concerns\InteractsWithTranslatableRules;
+use PictaStudio\Contento\Validations\Concerns\{InteractsWithSlugRules, InteractsWithTranslatableRules};
 use PictaStudio\Contento\Validations\Contracts\ModalValidationRules;
 
 class ModalValidation implements ModalValidationRules
 {
+    use InteractsWithSlugRules;
     use InteractsWithTranslatableRules;
 
     public function getStoreValidationRules(): array
     {
         return [
             'title' => ['sometimes', 'string', 'max:255'],
-            'slug' => ['sometimes', 'filled', 'string', 'max:255'],
+            'slug' => $this->slugRules('modal'),
             'active' => ['boolean'],
             'visible_date_from' => ['nullable', 'date'],
             'visible_date_to' => ['nullable', 'date'],
@@ -29,7 +30,7 @@ class ModalValidation implements ModalValidationRules
             'tag_ids' => ['prohibited'],
             ...$this->translatableLocaleRules([
                 'title' => ['sometimes', 'string', 'max:255'],
-                'slug' => ['sometimes', 'filled', 'string', 'max:255'],
+                'slug' => $this->slugRules('modal'),
                 'content' => ['sometimes', 'nullable', 'string'],
                 'cta_button_text' => ['sometimes', 'nullable', 'string'],
                 'cta_button_url' => ['sometimes', 'nullable', 'url'],
@@ -41,7 +42,7 @@ class ModalValidation implements ModalValidationRules
     {
         return [
             'title' => ['sometimes', 'string', 'max:255'],
-            'slug' => ['sometimes', 'filled', 'string', 'max:255'],
+            'slug' => $this->slugRules('modal'),
             'active' => ['boolean'],
             'visible_date_from' => ['nullable', 'date'],
             'visible_date_to' => ['nullable', 'date'],
@@ -57,7 +58,7 @@ class ModalValidation implements ModalValidationRules
             'tag_ids' => ['prohibited'],
             ...$this->translatableLocaleRules([
                 'title' => ['sometimes', 'string', 'max:255'],
-                'slug' => ['sometimes', 'filled', 'string', 'max:255'],
+                'slug' => $this->slugRules('modal'),
                 'content' => ['sometimes', 'nullable', 'string'],
                 'cta_button_text' => ['sometimes', 'nullable', 'string'],
                 'cta_button_url' => ['sometimes', 'nullable', 'url'],

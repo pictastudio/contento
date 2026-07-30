@@ -14,6 +14,7 @@ use function PictaStudio\Contento\Helpers\Functions\resolve_model;
 
 class Gallery extends Model implements TranslatableContract
 {
+    use ContentoTranslatable;
     use EnsuresSlug;
     use HasAuthors;
     use HasFactory;
@@ -23,7 +24,6 @@ class Gallery extends Model implements TranslatableContract
     }
     use ResolvesSlugSource;
     use SyncsTranslatedSlugs;
-    use ContentoTranslatable;
 
     public array $translatedAttributes = ['title', 'slug', 'abstract'];
 
@@ -66,9 +66,12 @@ class Gallery extends Model implements TranslatableContract
 
     public function getSlugOptions(): SlugOptions
     {
-        return SlugOptions::create()
-            ->generateSlugsFrom(fn (self $model): string => $model->resolveSlugSource('title'))
-            ->saveSlugsTo('slug');
+        return $this->contentoSlugOptions(
+            SlugOptions::create()
+                ->generateSlugsFrom(fn (self $model): string => $model->resolveSlugSource('title'))
+                ->saveSlugsTo('slug'),
+            'gallery',
+        );
     }
 
     public function getTable(): string

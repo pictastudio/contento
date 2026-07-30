@@ -42,9 +42,12 @@ class MailForm extends Model implements TranslatableContract
 
     public function getSlugOptions(): SlugOptions
     {
-        return SlugOptions::create()
-            ->generateSlugsFrom(fn (self $model): string => $model->resolveSlugSource('name'))
-            ->saveSlugsTo('slug');
+        return $this->contentoSlugOptions(
+            SlugOptions::create()
+                ->generateSlugsFrom(fn (self $model): string => $model->resolveSlugSource('name'))
+                ->saveSlugsTo('slug'),
+            'mail_form',
+        );
     }
 
     public function getTable(): string

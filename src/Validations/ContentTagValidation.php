@@ -4,13 +4,14 @@ namespace PictaStudio\Contento\Validations;
 
 use Illuminate\Validation\Rule;
 use PictaStudio\Contento\Support\CatalogImage;
-use PictaStudio\Contento\Validations\Concerns\{InteractsWithTranslatableRules, ValidatesSeoMetadata};
+use PictaStudio\Contento\Validations\Concerns\{InteractsWithSlugRules, InteractsWithTranslatableRules, ValidatesSeoMetadata};
 use PictaStudio\Contento\Validations\Contracts\ContentTagValidationRules;
 
 use function PictaStudio\Contento\Helpers\Functions\resolve_model;
 
 class ContentTagValidation implements ContentTagValidationRules
 {
+    use InteractsWithSlugRules;
     use InteractsWithTranslatableRules;
     use ValidatesSeoMetadata;
 
@@ -23,7 +24,7 @@ class ContentTagValidation implements ContentTagValidationRules
                 Rule::exists($this->tableFor('content_tag'), 'id'),
             ],
             'name' => ['sometimes', 'filled', 'string', 'max:255'],
-            'slug' => ['sometimes', 'filled', 'string', 'max:255'],
+            'slug' => $this->slugRules('content_tag'),
             'abstract' => ['nullable', 'string'],
             'description' => ['nullable', 'string'],
             ...$this->seoMetadataValidationRules(),
@@ -45,7 +46,7 @@ class ContentTagValidation implements ContentTagValidationRules
             'tag_ids.*' => ['integer', 'distinct', Rule::exists($this->tableFor('content_tag'), 'id')],
             ...$this->translatableLocaleRules([
                 'name' => ['sometimes', 'filled', 'string', 'max:255'],
-                'slug' => ['sometimes', 'filled', 'string', 'max:255'],
+                'slug' => $this->slugRules('content_tag'),
                 'abstract' => ['sometimes', 'nullable', 'string'],
                 'description' => ['sometimes', 'nullable', 'string'],
             ], ['name', 'slug', 'abstract', 'description']),
@@ -62,7 +63,7 @@ class ContentTagValidation implements ContentTagValidationRules
                 Rule::exists($this->tableFor('content_tag'), 'id'),
             ],
             'name' => ['sometimes', 'filled', 'string', 'max:255'],
-            'slug' => ['sometimes', 'filled', 'string', 'max:255'],
+            'slug' => $this->slugRules('content_tag'),
             'abstract' => ['nullable', 'string'],
             'description' => ['nullable', 'string'],
             ...$this->seoMetadataValidationRules(),
@@ -84,7 +85,7 @@ class ContentTagValidation implements ContentTagValidationRules
             'tag_ids.*' => ['integer', 'distinct', Rule::exists($this->tableFor('content_tag'), 'id')],
             ...$this->translatableLocaleRules([
                 'name' => ['sometimes', 'filled', 'string', 'max:255'],
-                'slug' => ['sometimes', 'filled', 'string', 'max:255'],
+                'slug' => $this->slugRules('content_tag'),
                 'abstract' => ['sometimes', 'nullable', 'string'],
                 'description' => ['sometimes', 'nullable', 'string'],
             ], ['name', 'slug', 'abstract', 'description']),

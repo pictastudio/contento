@@ -12,6 +12,7 @@ use Spatie\Sluggable\{HasSlug, SlugOptions};
 
 class Modal extends Model implements TranslatableContract
 {
+    use ContentoTranslatable;
     use EnsuresSlug;
     use HasAuthors;
     use HasFactory;
@@ -19,7 +20,6 @@ class Modal extends Model implements TranslatableContract
     use ResolvesRouteBindingByIdOrSlug;
     use ResolvesSlugSource;
     use SyncsTranslatedSlugs;
-    use ContentoTranslatable;
 
     public array $translatedAttributes = ['title', 'content', 'cta_button_text', 'cta_button_url', 'slug'];
 
@@ -54,9 +54,12 @@ class Modal extends Model implements TranslatableContract
 
     public function getSlugOptions(): SlugOptions
     {
-        return SlugOptions::create()
-            ->generateSlugsFrom(fn (self $model): string => $model->resolveSlugSource('title'))
-            ->saveSlugsTo('slug');
+        return $this->contentoSlugOptions(
+            SlugOptions::create()
+                ->generateSlugsFrom(fn (self $model): string => $model->resolveSlugSource('title'))
+                ->saveSlugsTo('slug'),
+            'modal',
+        );
     }
 
     public function getTable(): string

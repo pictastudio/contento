@@ -16,6 +16,7 @@ use function PictaStudio\Contento\Helpers\Functions\resolve_model;
 
 class ContentTag extends Model implements TranslatableContract
 {
+    use ContentoTranslatable;
     use EnsuresSlug;
     use HasAuthors;
     use HasContentTags;
@@ -24,7 +25,6 @@ class ContentTag extends Model implements TranslatableContract
     use ResolvesRouteBindingByIdOrSlug;
     use ResolvesSlugSource;
     use SyncsTranslatedSlugs;
-    use ContentoTranslatable;
 
     public array $translatedAttributes = ['name', 'slug', 'abstract', 'description'];
 
@@ -71,9 +71,12 @@ class ContentTag extends Model implements TranslatableContract
 
     public function getSlugOptions(): SlugOptions
     {
-        return SlugOptions::create()
-            ->generateSlugsFrom(fn (self $model): string => $model->resolveSlugSource('name'))
-            ->saveSlugsTo('slug');
+        return $this->contentoSlugOptions(
+            SlugOptions::create()
+                ->generateSlugsFrom(fn (self $model): string => $model->resolveSlugSource('name'))
+                ->saveSlugsTo('slug'),
+            'content_tag',
+        );
     }
 
     public function getTable(): string

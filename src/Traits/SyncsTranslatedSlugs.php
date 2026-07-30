@@ -8,7 +8,7 @@ use PictaStudio\Translatable\{Locales, Translation};
 
 trait SyncsTranslatedSlugs
 {
-    protected function syncTranslatedSlugs(): void
+    protected function syncTranslatedSlugs(bool $generateFromSource = true): void
     {
         if (!$this->supportsTranslatedSlugSync()) {
             return;
@@ -17,11 +17,34 @@ trait SyncsTranslatedSlugs
         $currentLocale = $this->currentTranslatableLocale();
         $baseSlug = $this->normalizeTranslatedSlugValue(parent::getAttribute('slug'));
 
-        if ($baseSlug !== '') {
+        if (
+            $baseSlug !== ''
+            && ($generateFromSource || $this->hasExplicitTranslatedSlugForLocale($currentLocale))
+        ) {
             $this->setTranslationValue($currentLocale, 'slug', $baseSlug);
         }
 
         foreach ($this->translatedSlugLocales() as $locale) {
+            if ($this->hasExplicitTranslatedSlugForLocale($locale)) {
+                $explicitSlug = $locale === $currentLocale && $baseSlug !== ''
+                    ? $baseSlug
+                    : $this->normalizeTranslatedSlugValue($this->getTranslationValue($locale, 'slug'));
+
+                if ($explicitSlug !== '') {
+                    $this->setTranslationValue(
+                        $locale,
+                        'slug',
+                        $this->makeUniqueTranslatedSlug($explicitSlug, $locale),
+                    );
+                }
+
+                continue;
+            }
+
+            if (!$generateFromSource) {
+                continue;
+            }
+
             if ($locale === $currentLocale && $baseSlug !== '') {
                 continue;
             }
@@ -38,6 +61,12 @@ trait SyncsTranslatedSlugs
 
             $this->setTranslationValue($locale, 'slug', $this->makeUniqueTranslatedSlug($slug, $locale));
         }
+    }
+
+    protected function hasExplicitTranslatedSlugForLocale(string $locale): bool
+    {
+        return method_exists($this, 'hasExplicitSlugForLocale')
+            && $this->hasExplicitSlugForLocale($locale);
     }
 
     protected function supportsTranslatedSlugSync(): bool
