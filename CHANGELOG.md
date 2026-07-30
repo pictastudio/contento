@@ -2,6 +2,27 @@
 
 All notable changes to `contento` will be documented in this file.
 
+## v0.10.3 - 2026-07-30
+
+### What's Changed
+
+This patch release adds reusable default settings seeding and gives pages the same managed catalog image collection already available to content tags, including thumbnail, cover, and generic images.
+
+### Features
+
+- Added the `contento:seed-default-settings` command and shared seeder for idempotently loading configured default settings independently from package migrations.
+- Added a nullable page `images` collection with unique `thumb` and `cover` slots, generic images, multipart uploads, typed replacement, metadata updates, stable image IDs, and normalized public URLs.
+
+### Tooling
+
+- Documented default settings seeding and added Bruno page requests for image upload, replacement, and metadata updates.
+
+### Tests
+
+- Added feature coverage for default settings seeding and page image persistence, storage paths, replacement, metadata updates, validation, and resource contracts.
+
+**Full Changelog**: https://github.com/pictastudio/contento/compare/v0.10.2...v0.10.3
+
 ## v0.10.2 - 2026-05-19
 
 ### What's Changed
