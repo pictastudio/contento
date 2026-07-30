@@ -22,6 +22,7 @@ class PageResource extends ContentoJsonResource
             'abstract' => $this->abstract,
             'content' => $this->content,
             'metadata' => $this->metadata,
+            'images' => $this->transformCatalogImageCollection($this->images),
             'created_by' => $this->created_by,
             'updated_by' => $this->updated_by,
             'created_at' => $this->created_at,

@@ -3,6 +3,7 @@
 namespace PictaStudio\Contento\Validations;
 
 use Illuminate\Validation\Rule;
+use PictaStudio\Contento\Support\CatalogImage;
 use PictaStudio\Contento\Validations\Concerns\{InteractsWithTranslatableRules, ValidatesSeoMetadata};
 use PictaStudio\Contento\Validations\Contracts\PageValidationRules;
 
@@ -28,6 +29,7 @@ class PageValidation implements PageValidationRules
             'abstract' => ['sometimes', 'nullable', 'string'],
             'content' => ['nullable', 'array'],
             ...$this->seoMetadataValidationRules(),
+            ...$this->imageValidationRules(),
             'tag_ids' => ['nullable', 'array'],
             'tag_ids.*' => ['integer', Rule::exists($this->tableFor('content_tag'), 'id')],
             ...$this->translatableLocaleRules([
@@ -54,6 +56,7 @@ class PageValidation implements PageValidationRules
             'abstract' => ['nullable', 'string'],
             'content' => ['nullable', 'array'],
             ...$this->seoMetadataValidationRules(),
+            ...$this->imageValidationRules(),
             'tag_ids' => ['nullable', 'array'],
             'tag_ids.*' => ['integer', Rule::exists($this->tableFor('content_tag'), 'id')],
             ...$this->translatableLocaleRules([
@@ -68,5 +71,19 @@ class PageValidation implements PageValidationRules
     private function tableFor(string $model): string
     {
         return (new (resolve_model($model)))->getTable();
+    }
+
+    private function imageValidationRules(): array
+    {
+        return [
+            'images' => ['sometimes', 'nullable', 'array'],
+            'images.*.id' => ['nullable', 'string', 'max:255'],
+            'images.*.file' => ['sometimes', 'file', 'image'],
+            'images.*.alt' => ['nullable', 'string', 'max:255'],
+            'images.*.name' => ['nullable', 'string', 'max:255'],
+            'images.*.mimetype' => ['nullable', 'string', 'max:255'],
+            'images.*.sort_order' => ['nullable', 'integer', 'min:0'],
+            'images.*.type' => ['nullable', 'string', Rule::in(CatalogImage::TYPES)],
+        ];
     }
 }

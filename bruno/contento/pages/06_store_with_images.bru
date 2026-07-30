@@ -1,0 +1,59 @@
+meta {
+  name: Store pages with images
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/pages
+  body: multipartForm
+  auth: inherit
+}
+
+headers {
+  Accept: application/json
+  Locale: {{locale}}
+}
+
+body:multipart-form {
+  title: Visual page
+  slug: visual-page
+  type: page
+  active: 1
+  important: 0
+  abstract: Page with catalog images
+  images[0][file]: @file(/absolute/path/to/thumb.jpg)
+  images[0][type]: thumb
+  images[0][alt]: Page thumbnail
+  images[0][name]: Page thumb
+  images[0][sort_order]: 0
+  images[1][file]: @file(/absolute/path/to/cover.jpg)
+  images[1][type]: cover
+  images[1][alt]: Page cover
+  images[1][name]: Page cover
+  images[1][sort_order]: 1
+  images[2][file]: @file(/absolute/path/to/detail.jpg)
+  images[2][alt]: Page detail
+  images[2][name]: Page detail
+  images[2][sort_order]: 2
+}
+
+docs {
+  summary:
+  - Store a page with uploaded catalog images.
+
+  endpoint:
+  - method: POST
+  - path: /pages
+
+  body:
+  - multipart/form-data
+  - images.*.file (file|image)
+  - images.*.type (nullable, thumb|cover)
+  - images.*.id
+  - images.*.alt
+  - images.*.name
+  - images.*.mimetype
+  - images.*.sort_order
+  - Only one `thumb` and one `cover` are allowed. `type=null` can be repeated for generic images.
+}

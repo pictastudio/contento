@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use PictaStudio\Contento\Events\{PageCreated, PageDeleted, PageUpdated};
 use PictaStudio\Contento\Models\Scopes\{Active, InDateRange, Published};
+use PictaStudio\Contento\Support\CatalogImage;
 use PictaStudio\Contento\Traits\{EnsuresSlug, HasAuthors, HasContentTags, HasSerializedTranslatableAttributes, ResolvesRouteBindingByIdOrSlug, ResolvesSlugSource, SyncsTranslatedSlugs};
 use PictaStudio\Translatable\Contracts\Translatable as TranslatableContract;
 use Spatie\Sluggable\{HasSlug, SlugOptions};
@@ -42,6 +43,7 @@ class Page extends Model implements TranslatableContract
             'published_at' => 'datetime',
             'content' => 'json',
             'metadata' => 'json',
+            'images' => 'json',
             'created_by' => 'integer',
             'updated_by' => 'integer',
         ];
@@ -54,6 +56,14 @@ class Page extends Model implements TranslatableContract
             'visible_date_range' => new InDateRange('visible_date_from', 'visible_date_to'),
             Published::class => new Published('published_at'),
         ]);
+
+        static::saving(function (self $page): void {
+            if ($page->getAttribute('images') === null) {
+                return;
+            }
+
+            $page->setAttribute('images', CatalogImage::normalizeCollection($page->getAttribute('images')));
+        });
     }
 
     public function getSlugOptions(): SlugOptions

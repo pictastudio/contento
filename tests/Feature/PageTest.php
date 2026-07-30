@@ -1,9 +1,11 @@
 <?php
 
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use PictaStudio\Contento\Models\{ContentTag, Page};
 use PictaStudio\Translatable\Locales;
 
-use function Pest\Laravel\{assertDatabaseHas, assertDatabaseMissing, deleteJson, getJson, postJson, putJson};
+use function Pest\Laravel\{assertDatabaseHas, assertDatabaseMissing, deleteJson, getJson, patch, patchJson, post, postJson, putJson};
 
 it('can list pages', function () {
     Page::factory()->count(3)->create();
@@ -104,6 +106,218 @@ it('can create a page', function () {
         'attribute' => 'title',
         'value' => 'New Page',
     ]);
+});
+
+it('stores page images as a catalog images collection', function () {
+    Storage::fake('public');
+
+    $response = post(
+        config('contento.routes.api.v1.prefix') . '/pages',
+        [
+            'title' => 'Visual page',
+            'images' => [
+                [
+                    'file' => UploadedFile::fake()->image('thumb.jpg'),
+                    'type' => 'thumb',
+                    'alt' => 'Page thumb',
+                ],
+                [
+                    'file' => UploadedFile::fake()->image('cover.jpg'),
+                    'type' => 'cover',
+                    'alt' => 'Page cover',
+                ],
+                [
+                    'file' => UploadedFile::fake()->image('detail.jpg'),
+                    'type' => null,
+                    'alt' => 'Page detail',
+                    'sort_order' => 10,
+                ],
+            ],
+        ],
+        ['Accept' => 'application/json']
+    )->assertCreated()
+        ->assertJsonCount(3, contentoResourcePath('images'))
+        ->assertJsonPath(contentoResourcePath('images.0.type'), 'thumb')
+        ->assertJsonPath(contentoResourcePath('images.0.alt'), 'Page thumb')
+        ->assertJsonPath(contentoResourcePath('images.1.type'), 'cover')
+        ->assertJsonPath(contentoResourcePath('images.2.type'), null);
+
+    $page = Page::query()->findOrFail($response->json(contentoResourcePath('id')));
+    $thumb = collect($page->images)->firstWhere('type', 'thumb');
+    $cover = collect($page->images)->firstWhere('type', 'cover');
+    $genericImage = collect($page->images)->firstWhere('type', null);
+    $datePath = now()->format('Y/m/d');
+
+    expect($page->images)->toHaveCount(3)
+        ->and(data_get($thumb, 'id'))->not->toBeEmpty()
+        ->and(data_get($cover, 'id'))->not->toBeEmpty()
+        ->and(str_starts_with(
+            (string) data_get($thumb, 'src'),
+            'pages/' . $page->getKey() . '/thumb/' . $datePath . '/'
+        ))->toBeTrue()
+        ->and(str_starts_with(
+            (string) data_get($cover, 'src'),
+            'pages/' . $page->getKey() . '/cover/' . $datePath . '/'
+        ))->toBeTrue()
+        ->and(str_starts_with(
+            (string) data_get($genericImage, 'src'),
+            'pages/' . $page->getKey() . '/images/' . $datePath . '/'
+        ))->toBeTrue();
+
+    Storage::disk('public')->assertExists((string) data_get($thumb, 'src'));
+    Storage::disk('public')->assertExists((string) data_get($cover, 'src'));
+    Storage::disk('public')->assertExists((string) data_get($genericImage, 'src'));
+
+    expect($response->json(contentoResourcePath('images.0.src')))
+        ->toBe(asset('storage/' . data_get($thumb, 'src')));
+});
+
+it('updates page image metadata without requiring a new upload', function () {
+    $page = Page::factory()->create([
+        'images' => [
+            [
+                'id' => 'generic-image',
+                'type' => null,
+                'name' => 'Original name',
+                'alt' => 'Old alt',
+                'mimetype' => 'image/jpeg',
+                'sort_order' => 10,
+                'src' => 'pages/generic.jpg',
+            ],
+        ],
+    ]);
+
+    patchJson(config('contento.routes.api.v1.prefix') . '/pages/' . $page->getKey(), [
+        'images' => [
+            [
+                'id' => 'generic-image',
+                'name' => 'Updated name',
+                'alt' => 'Updated alt',
+                'sort_order' => 2,
+            ],
+        ],
+    ])->assertOk()
+        ->assertJsonPath(contentoResourcePath('images.0.id'), 'generic-image')
+        ->assertJsonPath(contentoResourcePath('images.0.type'), null)
+        ->assertJsonPath(contentoResourcePath('images.0.name'), 'Updated name')
+        ->assertJsonPath(contentoResourcePath('images.0.alt'), 'Updated alt')
+        ->assertJsonPath(contentoResourcePath('images.0.sort_order'), 2);
+});
+
+it('replaces a typed page image while preserving its id', function () {
+    Storage::fake('public');
+
+    $page = Page::factory()->create([
+        'images' => [
+            [
+                'id' => 'thumb-image',
+                'type' => 'thumb',
+                'alt' => 'Old thumb',
+                'mimetype' => 'image/jpeg',
+                'sort_order' => 0,
+                'src' => 'pages/old-thumb.jpg',
+            ],
+        ],
+    ]);
+
+    patch(
+        config('contento.routes.api.v1.prefix') . '/pages/' . $page->getKey(),
+        [
+            'images' => [
+                [
+                    'file' => UploadedFile::fake()->image('new-thumb.jpg'),
+                    'type' => 'thumb',
+                    'alt' => 'New thumb',
+                ],
+            ],
+        ],
+        ['Accept' => 'application/json']
+    )->assertOk()
+        ->assertJsonCount(1, contentoResourcePath('images'))
+        ->assertJsonPath(contentoResourcePath('images.0.id'), 'thumb-image')
+        ->assertJsonPath(contentoResourcePath('images.0.type'), 'thumb')
+        ->assertJsonPath(contentoResourcePath('images.0.alt'), 'New thumb');
+
+    $page->refresh();
+    $thumb = $page->images[0];
+
+    expect(data_get($thumb, 'id'))->toBe('thumb-image')
+        ->and(data_get($thumb, 'src'))->not->toBe('pages/old-thumb.jpg');
+
+    Storage::disk('public')->assertExists((string) data_get($thumb, 'src'));
+});
+
+it('rejects duplicate typed page images', function () {
+    Storage::fake('public');
+
+    post(
+        config('contento.routes.api.v1.prefix') . '/pages',
+        [
+            'title' => 'Duplicate image slots',
+            'images' => [
+                [
+                    'file' => UploadedFile::fake()->image('cover-a.jpg'),
+                    'type' => 'cover',
+                ],
+                [
+                    'file' => UploadedFile::fake()->image('cover-b.jpg'),
+                    'type' => 'cover',
+                ],
+            ],
+        ],
+        ['Accept' => 'application/json']
+    )->assertUnprocessable()
+        ->assertJsonValidationErrors(['images.1.type']);
+});
+
+it('rejects moving a page image to a typed slot already in use', function () {
+    $page = Page::factory()->create([
+        'images' => [
+            [
+                'id' => 'thumb-image',
+                'type' => 'thumb',
+                'src' => 'pages/thumb.jpg',
+                'sort_order' => 0,
+            ],
+            [
+                'id' => 'generic-image',
+                'type' => null,
+                'src' => 'pages/generic.jpg',
+                'sort_order' => 1,
+            ],
+        ],
+    ]);
+
+    patchJson(config('contento.routes.api.v1.prefix') . '/pages/' . $page->getKey(), [
+        'images' => [
+            [
+                'id' => 'generic-image',
+                'type' => 'thumb',
+            ],
+        ],
+    ])->assertUnprocessable()
+        ->assertJsonValidationErrors(['images.0.type']);
+});
+
+it('requires a file for new page images and rejects unknown ids', function () {
+    $page = Page::factory()->create();
+
+    patchJson(config('contento.routes.api.v1.prefix') . '/pages/' . $page->getKey(), [
+        'images' => [
+            [
+                'alt' => 'Missing file',
+            ],
+            [
+                'id' => 'unknown-image',
+                'alt' => 'Unknown image',
+            ],
+        ],
+    ])->assertUnprocessable()
+        ->assertJsonValidationErrors([
+            'images.0.file',
+            'images.1.file',
+            'images.1.id',
+        ]);
 });
 
 it('can create a page with a null abstract', function () {

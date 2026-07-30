@@ -4,10 +4,12 @@ namespace PictaStudio\Contento\Http\Controllers;
 
 use Illuminate\Http\Resources\Json\{AnonymousResourceCollection, JsonResource};
 use Illuminate\Http\Response;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use PictaStudio\Contento\Http\Requests\{IndexPageRequest, StorePageRequest};
 use PictaStudio\Contento\Http\Resources\PageResource;
 use PictaStudio\Contento\Models\Page;
+use PictaStudio\Contento\Support\CatalogImage;
 
 use function PictaStudio\Contento\Helpers\Functions\{query, resolve_model};
 
@@ -71,8 +73,19 @@ class PageController extends BaseController
             $tagIdsProvided = array_key_exists('tag_ids', $validated);
             $tagIds = $validated['tag_ids'] ?? [];
             unset($validated['tag_ids']);
+            $imagesProvided = array_key_exists('images', $validated);
+            $images = Arr::pull($validated, 'images');
+
+            if ($imagesProvided) {
+                CatalogImage::validatePayload($images, []);
+            }
 
             $page = query('page')->create($validated);
+
+            if ($imagesProvided) {
+                $page->images = CatalogImage::mergeCollection($page, [], $images, 'pages');
+                $page->save();
+            }
 
             if ($tagIdsProvided) {
                 $page->contentTags()->sync($tagIds ?? []);
@@ -93,6 +106,19 @@ class PageController extends BaseController
             $tagIdsProvided = array_key_exists('tag_ids', $validated);
             $tagIds = $validated['tag_ids'] ?? [];
             unset($validated['tag_ids']);
+            $imagesProvided = array_key_exists('images', $validated);
+            $images = Arr::pull($validated, 'images');
+
+            if ($imagesProvided) {
+                $currentImages = CatalogImage::normalizeCollection($page->getAttribute('images'));
+                CatalogImage::validatePayload(
+                    $images,
+                    CatalogImage::collectUsedIds($currentImages),
+                    'images',
+                    $currentImages
+                );
+                $validated['images'] = CatalogImage::mergeCollection($page, $currentImages, $images, 'pages');
+            }
 
             $page->update($validated);
 
