@@ -42,6 +42,7 @@ class FaqController extends BaseController
         $this->applyTextFilters($faqs, $validated, [
             'slug' => 'slug',
         ]);
+        $this->applySearchFilter($faqs, $validated, ['title']);
         $this->applyDateRangeFilters($faqs, $validated, [
             'visible_date_from' => ['start' => 'visible_date_from_start', 'end' => 'visible_date_from_end'],
             'visible_date_to' => ['start' => 'visible_date_to_start', 'end' => 'visible_date_to_end'],

@@ -27,6 +27,7 @@ class SettingController extends BaseController
             'group' => 'group',
             'name' => 'name',
         ]);
+        $this->applySearchFilter($settings, $validated, ['name']);
         $this->applyDateRangeFilters($settings, $validated, [
             'created_at' => ['start' => 'created_at_start', 'end' => 'created_at_end'],
             'updated_at' => ['start' => 'updated_at_start', 'end' => 'updated_at_end'],

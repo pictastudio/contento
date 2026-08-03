@@ -45,6 +45,7 @@ class MenuItemController extends BaseController
             'slug' => 'slug',
             'link' => 'link',
         ]);
+        $this->applySearchFilter($menuItems, $validated, ['title']);
         $this->applyDateRangeFilters($menuItems, $validated, [
             'visible_date_from' => ['start' => 'visible_date_from_start', 'end' => 'visible_date_from_end'],
             'visible_date_to' => ['start' => 'visible_date_to_start', 'end' => 'visible_date_to_end'],

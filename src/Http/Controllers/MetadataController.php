@@ -29,6 +29,7 @@ class MetadataController extends BaseController
             'name' => 'name',
             'slug' => 'slug',
         ]);
+        $this->applySearchFilter($metadata, $validated, ['name']);
         $this->applyDateRangeFilters($metadata, $validated, [
             'created_at' => ['start' => 'created_at_start', 'end' => 'created_at_end'],
             'updated_at' => ['start' => 'updated_at_start', 'end' => 'updated_at_end'],

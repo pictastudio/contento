@@ -30,6 +30,7 @@ class MailFormController extends BaseController
             'slug' => 'slug',
             'email_to' => 'email_to',
         ]);
+        $this->applySearchFilter($forms, $validated, ['name']);
         $this->applyDateRangeFilters($forms, $validated, [
             'created_at' => ['start' => 'created_at_start', 'end' => 'created_at_end'],
             'updated_at' => ['start' => 'updated_at_start', 'end' => 'updated_at_end'],

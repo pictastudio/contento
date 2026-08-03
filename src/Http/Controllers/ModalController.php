@@ -45,6 +45,7 @@ class ModalController extends BaseController
             'template' => 'template',
             'popup_time' => 'popup_time',
         ]);
+        $this->applySearchFilter($modals, $validated, ['title']);
         $this->applyNumericRangeFilters($modals, $validated, [
             'timeout' => ['min' => 'timeout_min', 'max' => 'timeout_max'],
         ]);

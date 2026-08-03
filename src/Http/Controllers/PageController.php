@@ -40,6 +40,7 @@ class PageController extends BaseController
             'slug' => 'slug',
             'type' => 'type',
         ]);
+        $this->applySearchFilter($pages, $validated, ['title']);
         $this->applyDateRangeFilters($pages, $validated, [
             'visible_date_from' => ['start' => 'visible_date_from_start', 'end' => 'visible_date_from_end'],
             'visible_date_to' => ['start' => 'visible_date_to_start', 'end' => 'visible_date_to_end'],

@@ -45,6 +45,7 @@ class GalleryItemController extends BaseController
         $this->applyTextFilters($galleryItems, $validated, [
             'title' => 'title',
         ]);
+        $this->applySearchFilter($galleryItems, $validated, ['title']);
         $this->applyDateRangeFilters($galleryItems, $validated, [
             'visible_from' => ['start' => 'visible_from_start', 'end' => 'visible_from_end'],
             'visible_until' => ['start' => 'visible_until_start', 'end' => 'visible_until_end'],

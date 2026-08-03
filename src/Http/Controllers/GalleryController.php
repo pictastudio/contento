@@ -33,6 +33,7 @@ class GalleryController extends BaseController
             'slug' => 'slug',
             'code' => 'code',
         ]);
+        $this->applySearchFilter($galleries, $validated, ['title']);
         $this->applyDateRangeFilters($galleries, $validated, [
             'created_at' => ['start' => 'created_at_start', 'end' => 'created_at_end'],
             'updated_at' => ['start' => 'updated_at_start', 'end' => 'updated_at_end'],

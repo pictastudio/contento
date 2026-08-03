@@ -15,6 +15,7 @@ params:query {
   ~per_page: 30
   ~sort_by: id
   ~sort_dir: desc
+  ~search: about
   ~exclude_all_scopes: 0
   ~exclude_active_scope: 0
   ~exclude_date_range_scope: 0
@@ -60,6 +61,7 @@ docs {
   - per_page (integer): Items per page.
   - sort_by (string): Sort field.
   - sort_dir (string): Sort direction: asc or desc.
+  - search (string): Case-insensitive partial match on title.
   - exclude_all_scopes (boolean): Skip all model global scopes for this request.
   - exclude_active_scope (boolean): Skip only the active global scope.
   - exclude_date_range_scope (boolean): Skip only the visibility date-range global scope.

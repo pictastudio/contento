@@ -29,6 +29,7 @@ class CatalogImageController extends BaseController
             'alt' => 'alt',
             'mime_type' => 'mime_type',
         ]);
+        $this->applySearchFilter($catalogImages, $validated, ['name', 'title']);
         $this->applyNumericRangeFilters($catalogImages, $validated, [
             'size' => ['min' => 'size_min', 'max' => 'size_max'],
         ]);

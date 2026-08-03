@@ -159,6 +159,7 @@ Most index endpoints support:
 - `per_page`
 - `sort_by`
 - `sort_dir`
+- `search` for case-insensitive partial matching on the resource `name` or `title` (`catalog-images` searches both)
 - `exclude_all_scopes`
 - `exclude_active_scope`
 - `exclude_date_range_scope`

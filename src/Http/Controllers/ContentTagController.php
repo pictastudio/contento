@@ -53,6 +53,7 @@ class ContentTagController extends BaseController
             'slug' => 'slug',
             'name' => 'name',
         ]);
+        $this->applySearchFilter($contentTags, $validated, ['name']);
         $this->applyDateRangeFilters($contentTags, $validated, [
             'visible_from' => ['start' => 'visible_from_start', 'end' => 'visible_from_end'],
             'visible_until' => ['start' => 'visible_until_start', 'end' => 'visible_until_end'],

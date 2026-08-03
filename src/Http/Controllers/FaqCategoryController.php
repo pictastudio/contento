@@ -34,6 +34,7 @@ class FaqCategoryController extends BaseController
         $this->applyTextFilters($categories, $validated, [
             'slug' => 'slug',
         ]);
+        $this->applySearchFilter($categories, $validated, ['title']);
         $this->applyDateRangeFilters($categories, $validated, [
             'created_at' => ['start' => 'created_at_start', 'end' => 'created_at_end'],
             'updated_at' => ['start' => 'updated_at_start', 'end' => 'updated_at_end'],

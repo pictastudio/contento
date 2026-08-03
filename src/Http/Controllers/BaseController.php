@@ -114,6 +114,34 @@ abstract class BaseController extends Controller
         }
     }
 
+    protected function applySearchFilter(Builder $query, array $validated, array $columns): void
+    {
+        if (!array_key_exists('search', $validated) || !is_string($validated['search'])) {
+            return;
+        }
+
+        $search = mb_trim($validated['search']);
+
+        if ($search === '' || $columns === []) {
+            return;
+        }
+
+        $grammar = $query->getQuery()->getGrammar();
+        $model = $query->getModel();
+        $pattern = $this->caseInsensitiveContainsPattern($search);
+
+        $query->where(function (Builder $query) use ($columns, $grammar, $model, $pattern): void {
+            foreach ($columns as $column) {
+                $wrappedColumn = $grammar->wrap($model->qualifyColumn($column));
+
+                $query->orWhereRaw(
+                    sprintf("LOWER(%s) LIKE ? ESCAPE '!'", $wrappedColumn),
+                    [$pattern]
+                );
+            }
+        });
+    }
+
     protected function removeImplicitScopesOverriddenByExplicitFilters(
         Builder $query,
         array $validated,
