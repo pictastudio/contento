@@ -2,6 +2,26 @@
 
 All notable changes to `contento` will be documented in this file.
 
+## v0.11.1 - 2026-08-03
+
+### What's Changed
+
+This patch release adds a consistent search query parameter across every Contento list endpoint while preserving all existing resource-specific filters, sorting, pagination, and scope behavior.
+
+### Features
+
+- Added case-insensitive partial `search` matching on each resource's `name` or `title`, including combined name-and-title matching for catalog images.
+
+### Tooling
+
+- Documented the shared search parameter in the README and added examples to all Bruno list requests.
+
+### Tests
+
+- Added coverage across all list resources for matching, validation, wildcard escaping, legacy filter composition, non-paginated responses, sorting, pagination, and implicit scopes.
+
+**Full Changelog**: https://github.com/pictastudio/contento/compare/v0.11.0...v0.11.1
+
 ## v0.11.0 - 2026-07-30
 
 ### What's Changed
