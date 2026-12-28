@@ -21,9 +21,9 @@ return [
     'authorize_using_policies' => env('CONTENTO_AUTHORIZE_USING_POLICIES', true),
 
     'authorization' => [
-        // `log` reports the requests that would be rejected, `enforce` rejects them.
+        // `enforce` rejects unauthorized requests, `log` only reports them.
         // Writes and hidden content are always denied to guests.
-        'mode' => env('CONTENTO_AUTHORIZATION_MODE', 'log'),
+        'mode' => env('CONTENTO_AUTHORIZATION_MODE', 'enforce'),
 
         // Ability that identifies the users who manage the content.
         'manage_ability' => 'manage-contento',

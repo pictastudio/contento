@@ -234,7 +234,7 @@ Gate::policy(Page::class, PagePolicy::class);
 
 `contento.authorization` options:
 
-- `mode`: `enforce` rejects unauthorized requests with `403`. `log` only reports them as warnings, so that you can find what is missing before enforcing. Guests can never write or see hidden content, in either mode. The default is `log` and will become `enforce` in v1.0.0.
+- `mode`: `enforce` rejects unauthorized requests with `403`. `log` only reports them as warnings, so that you can find what is missing before enforcing. Guests can never write or see hidden content, in either mode. The default is `enforce`.
 - `manage_ability`: name of the ability, `manage-contento` by default.
 - `guards`: guards used to recognize the user on routes without an authentication middleware, `['sanctum']` by default.
 - `public_read`: keys of `contento.models` everyone can read.

@@ -2,6 +2,28 @@
 
 All notable changes to `contento` will be documented in this file.
 
+## v1.0.0 - 2026-12-28
+
+### What's Changed
+
+This major release rejects unauthorized requests by default. Read the [upgrade guide](UPGRADE.md) before updating.
+
+### Features
+
+- **Breaking:** `contento.authorization.mode` is `enforce` by default. Without a policy, writes and mail forms require the `manage-contento` ability, and `GET /settings` returns only `contento.settings.public_keys` to other callers.
+- **Breaking:** registered policies now reject guests on read endpoints too, unless their methods accept a nullable user.
+- **Breaking:** authenticated users without the manage ability no longer see hidden content.
+
+### Tooling
+
+- Added an upgrade guide.
+
+### Tests
+
+- The test suite now runs in `enforce` mode by default.
+
+**Full Changelog**: https://github.com/pictastudio/contento/compare/v0.12.0...v1.0.0
+
 ## v0.12.0 - 2026-12-28
 
 ### What's Changed
