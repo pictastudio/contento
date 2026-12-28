@@ -1,10 +1,36 @@
 <?php
 
+use Illuminate\Auth\GenericUser;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Testing\TestResponse;
 use PictaStudio\Contento\Tests\TestCase;
 
-uses(TestCase::class, RefreshDatabase::class)->in(__DIR__);
+use function Pest\Laravel\actingAs;
+
+// Requests are made by a content manager unless a test calls actingAsGuest() or logs in another user.
+uses(TestCase::class, RefreshDatabase::class)
+    ->beforeEach(function (): void {
+        Gate::define('manage-contento', fn (Authenticatable $user): bool => (bool) ($user->manager ?? false));
+        actingAs(contentManager());
+    })
+    ->in(__DIR__);
+
+function contentManager(): GenericUser
+{
+    return new GenericUser(['id' => 1, 'manager' => true]);
+}
+
+function contentReader(): GenericUser
+{
+    return new GenericUser(['id' => 2, 'manager' => false]);
+}
+
+function actingAsGuest(): void
+{
+    app('auth')->forgetGuards();
+}
 
 function contentoResponsePath(?string $suffix = null, bool $alwaysWrap = false): ?string
 {

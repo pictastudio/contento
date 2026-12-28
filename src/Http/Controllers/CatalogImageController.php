@@ -62,6 +62,7 @@ class CatalogImageController extends BaseController
     public function show(Model $catalogImage): JsonResource
     {
         $this->authorizeIfConfigured('view', $catalogImage);
+        $this->ensureVisible($catalogImage);
 
         return CatalogImageResource::make($catalogImage);
     }

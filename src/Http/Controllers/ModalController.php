@@ -70,6 +70,7 @@ class ModalController extends BaseController
     public function show(Modal $modal): JsonResource
     {
         $this->authorizeIfConfigured('view', $modal);
+        $this->ensureVisible($modal);
 
         return ModalResource::make($modal);
     }

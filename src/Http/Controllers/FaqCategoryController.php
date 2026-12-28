@@ -50,6 +50,7 @@ class FaqCategoryController extends BaseController
     public function show(FaqCategory $faqCategory): JsonResource
     {
         $this->authorizeIfConfigured('view', $faqCategory);
+        $this->ensureVisible($faqCategory);
 
         return FaqCategoryResource::make($faqCategory->load('faqs'));
     }

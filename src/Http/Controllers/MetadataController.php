@@ -45,6 +45,7 @@ class MetadataController extends BaseController
     public function show(Metadata $metadata): JsonResource
     {
         $this->authorizeIfConfigured('view', $metadata);
+        $this->ensureVisible($metadata);
 
         return MetadataResource::make($metadata);
     }

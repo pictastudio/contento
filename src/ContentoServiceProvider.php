@@ -5,7 +5,9 @@ namespace PictaStudio\Contento;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
+use PictaStudio\Contento\Authorization\AccessManager;
 use PictaStudio\Contento\Commands\{InstallCommand, SeedDefaultSettingsCommand};
+use PictaStudio\Contento\Http\Middleware\{AuthorizeContentoRequest, ResolveContentoUser};
 use Spatie\LaravelPackageTools\{Package, PackageServiceProvider};
 
 class ContentoServiceProvider extends PackageServiceProvider
@@ -49,6 +51,7 @@ class ContentoServiceProvider extends PackageServiceProvider
         $this->app->bind('contento', fn (Application $app) => (
             $app->make(Contento::class)
         ));
+        $this->app->singleton(AccessManager::class);
     }
 
     public function packageRegistered(): void
@@ -186,11 +189,12 @@ class ContentoServiceProvider extends PackageServiceProvider
         $middleware = config('contento.routes.api.v1.middleware', ['api']);
 
         if (!is_array($middleware)) {
-            return ['api'];
+            $middleware = ['api'];
         }
 
         return collect($middleware)
             ->filter(fn (mixed $item): bool => is_string($item) && $item !== '')
+            ->push(ResolveContentoUser::class, AuthorizeContentoRequest::class)
             ->values()
             ->all();
     }

@@ -102,6 +102,7 @@ class ContentTagController extends BaseController
     public function show(ContentTag $contentTag, IndexContentTagRequest $request): JsonResource
     {
         $this->authorizeIfConfigured('view', $contentTag);
+        $this->ensureVisible($contentTag);
 
         return ContentTagResource::make(
             $contentTag->load($this->resolveIncludes($request->validated('include', [])))

@@ -2,6 +2,39 @@
 
 All notable changes to `contento` will be documented in this file.
 
+## v0.12.0 - 2026-12-28
+
+### What's Changed
+
+This security release adds an authorization rule to every endpoint. Until now, requests from guests and requests without a registered policy were always accepted.
+
+**Action required:** define the `manage-contento` ability for the users who manage the content. Guests can no longer write or see hidden content. The other requests that would be rejected still work, but log a warning and will be rejected in v1.0.0. Set `CONTENTO_AUTHORIZATION_MODE=enforce` to reject them now.
+
+### Features
+
+- Added `contento.authorization` with the enforcement mode, the manage ability, the guards used to recognize the user, and the resources anyone can read.
+- Added `contento.settings.public_keys`, the settings returned to callers without the manage ability in `enforce` mode.
+- Allowed `pictastudio/translatable` `^1.0`.
+
+### Fixes
+
+- Guests can no longer create, update, or delete records when no policy is registered.
+- Registered policies are now applied to guests too. In `log` mode their read denials are only reported.
+- `exclude_*`, `all`, `filter=all`, `active`, and date filters no longer show hidden records to guests.
+- Detail endpoints return `404` to guests for inactive, unpublished, or out-of-range records.
+- Authorization runs before validation, so rejected callers receive `403` instead of validation errors.
+- Users authenticated through a guard other than the default one are recognized on routes without an authentication middleware.
+
+### Tooling
+
+- Documented the authorization rules in the README and in the Bruno collection.
+
+### Tests
+
+- Added an authorization matrix for guests, users, and managers over every endpoint, in both modes.
+
+**Full Changelog**: https://github.com/pictastudio/contento/compare/v0.11.1...v0.12.0
+
 ## v0.11.1 - 2026-08-03
 
 ### What's Changed

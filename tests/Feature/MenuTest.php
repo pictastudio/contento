@@ -129,7 +129,7 @@ it('can create a menu', function () {
 it('stores author ids when tracking is enabled and a user is authenticated', function () {
     config()->set('contento.authors.track', true);
 
-    actingAs(new GenericUser(['id' => 42]));
+    actingAs(new GenericUser(['id' => 42, 'manager' => true]));
 
     postJson(config('contento.routes.api.v1.prefix') . '/menus', [
         'title' => 'Authenticated Navigation',

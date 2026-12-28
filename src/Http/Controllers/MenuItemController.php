@@ -84,6 +84,7 @@ class MenuItemController extends BaseController
     public function show(MenuItem $menuItem, IndexMenuItemRequest $request): JsonResource
     {
         $this->authorizeIfConfigured('view', $menuItem);
+        $this->ensureVisible($menuItem);
 
         return MenuItemResource::make(
             $menuItem->load($this->resolveIncludes($request->validated('include', [])))

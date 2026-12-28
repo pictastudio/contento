@@ -2,48 +2,40 @@
 
 namespace PictaStudio\Contento\Http\Controllers;
 
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\{Builder, Model, ModelNotFoundException};
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\Gate;
+use PictaStudio\Contento\Authorization\AccessManager;
 use PictaStudio\Contento\Models\Scopes\{Active, Published};
 
 abstract class BaseController extends Controller
 {
     use AuthorizesRequests;
 
+    /**
+     * @throws AuthorizationException
+     */
     protected function authorizeIfConfigured(string $ability, mixed $arguments): void
     {
-        if (!config('contento.authorize_using_policies')) {
-            return;
-        }
-
-        if (!auth()->check()) {
-            return;
-        }
-
-        if (!$this->hasAuthorizationDefinition($ability, $arguments)) {
-            return;
-        }
-
-        Gate::forUser(auth()->user())->inspect($ability, $arguments)->authorize();
+        $this->access()->authorize($ability, $arguments);
     }
 
-    protected function hasAuthorizationDefinition(string $ability, mixed $arguments): bool
+    protected function access(): AccessManager
     {
-        if (Gate::has($ability)) {
-            return true;
+        return app(AccessManager::class);
+    }
+
+    /**
+     * Route bindings resolve hidden records too, because managers can edit them.
+     */
+    protected function ensureVisible(Model $model): void
+    {
+        if ($model->newQuery()->whereKey($model->getKey())->exists() || $this->access()->canViewHiddenContent()) {
+            return;
         }
 
-        if (is_string($arguments) && class_exists($arguments)) {
-            return Gate::getPolicyFor($arguments) !== null;
-        }
-
-        if (is_object($arguments)) {
-            return Gate::getPolicyFor($arguments) !== null;
-        }
-
-        return false;
+        throw (new ModelNotFoundException)->setModel($model::class, [$model->getKey()]);
     }
 
     protected function applyArrayFilters(Builder $query, array $validated, array $filters): void
@@ -83,7 +75,7 @@ abstract class BaseController extends Controller
         bool $supportsActiveScope = false,
         array $dateRangeScopes = []
     ): Builder {
-        if (!$this->requestsAllRecords($validated)) {
+        if (!$this->requestsAllRecords($validated) || !$this->access()->canViewHiddenContent()) {
             return $query;
         }
 
@@ -150,6 +142,22 @@ abstract class BaseController extends Controller
         bool $supportsPublishedScope = false,
         string $publishedColumn = 'published_at'
     ): Builder {
+        $columns = [
+            ...($supportsActiveScope ? ['active'] : []),
+            ...array_keys($dateRangeColumns),
+            ...($supportsPublishedScope ? [$publishedColumn] : []),
+        ];
+        $overridesScopes = array_any(
+            $columns,
+            fn (string $column): bool => array_key_exists($column, $validated)
+                || array_key_exists($column . '_start', $validated)
+                || array_key_exists($column . '_end', $validated)
+        );
+
+        if (!$overridesScopes || !$this->access()->canViewHiddenContent()) {
+            return $query;
+        }
+
         if ($supportsActiveScope && array_key_exists('active', $validated)) {
             $query->withoutGlobalScope(Active::class);
         }

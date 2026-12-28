@@ -59,6 +59,7 @@ class PageController extends BaseController
     public function show(Page $page, IndexPageRequest $request): JsonResource
     {
         $this->authorizeIfConfigured('view', $page);
+        $this->ensureVisible($page);
 
         return new PageResource(
             $page->load($this->resolveIncludes($request->validated('include', [])))

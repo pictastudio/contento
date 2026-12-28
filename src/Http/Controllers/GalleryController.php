@@ -62,6 +62,7 @@ class GalleryController extends BaseController
     public function show(Gallery $gallery, IndexGalleryRequest $request): JsonResource
     {
         $this->authorizeIfConfigured('view', $gallery);
+        $this->ensureVisible($gallery);
 
         return GalleryResource::make(
             $gallery->load($this->resolveIncludes($request->validated('include', [])))

@@ -4,7 +4,48 @@ use PictaStudio\Contento\{Models, Validations};
 use PictaStudio\Contento\Validations\Contracts;
 
 return [
+    /*
+    |--------------------------------------------------------------------------
+    | Authorization
+    |--------------------------------------------------------------------------
+    |
+    | Policies and gates registered by the host application always win. Without
+    | them, guests and users may only read the resources in `public_read`, and
+    | every other request requires the `manage_ability` ability.
+    |
+    | Setting `authorize_using_policies` to false turns these checks off: do it
+    | only when middleware already protects every route. Hidden content is still
+    | shown to managers only.
+    |
+    */
     'authorize_using_policies' => env('CONTENTO_AUTHORIZE_USING_POLICIES', true),
+
+    'authorization' => [
+        // `log` reports the requests that would be rejected, `enforce` rejects them.
+        // Writes and hidden content are always denied to guests.
+        'mode' => env('CONTENTO_AUTHORIZATION_MODE', 'log'),
+
+        // Ability that identifies the users who manage the content.
+        'manage_ability' => 'manage-contento',
+
+        // Guards used to find the user when the default one is empty. Undefined guards are skipped.
+        'guards' => ['sanctum'],
+
+        // Keys of `models` anyone can read.
+        'public_read' => [
+            'page',
+            'menu',
+            'menu_item',
+            'faq_category',
+            'faq',
+            'modal',
+            'content_tag',
+            'metadata',
+            'catalog_image',
+            'gallery',
+            'gallery_item',
+        ],
+    ],
 
     /*
     |--------------------------------------------------------------------------
@@ -174,11 +215,26 @@ return [
     | Settings
     |--------------------------------------------------------------------------
     |
-    | Optional default settings records used by the console seeder and the
-    | publishable migration.
+    | Settings readable by everyone, and optional default records used by the
+    | console seeder and the publishable migration.
     |
     */
     'settings' => [
+        // Settings returned to everyone as `group.name`, or `group.*` for a whole group.
+        // The others are visible only to managers or to users allowed by a policy.
+        'public_keys' => [
+            'general.website_name',
+            'general.website_footer',
+            'general.bottom_text',
+            'social.*',
+            'analytics.facebook_pixel_id',
+            'analytics.google_analytics_key',
+            'analytics.google_analytics_snippet',
+            'metadata.title',
+            'metadata.author',
+            'metadata.description',
+        ],
+
         'default_records' => [
             [
                 'group' => 'general',

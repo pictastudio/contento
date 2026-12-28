@@ -121,7 +121,7 @@ This package provides a headless CMS API. Once installed and migrated, you can a
 - `POST /api/contento/v1/menu-items/bulk/upsert` - Create and update menu items in a single request
 - `GET /api/contento/v1/faq-categories` - List FAQ categories with questions
 - `POST /api/contento/v1/faqs/bulk/upsert` - Create and update FAQs in a single request
-- `GET /api/contento/v1/settings` - List all settings (always non-paginated)
+- `GET /api/contento/v1/settings` - List the settings the caller can read (always non-paginated)
 - `POST /api/contento/v1/settings/bulk/update` - Create and update settings in a single request
 
 All endpoints return JSON responses using Laravel API Resources.
@@ -164,7 +164,7 @@ Most index endpoints support:
 - `exclude_active_scope`
 - `exclude_date_range_scope`
 
-Pages also support `exclude_published_scope`.
+Pages also support `exclude_published_scope`. The `exclude_*` parameters only work for users who [manage the content](#authorization).
 
 Menus, modals, and content tags also support `all=1` or `filter=all` to return every matching record as a non-paginated collection while skipping their implicit active and visibility date-range scopes.
 
@@ -208,25 +208,42 @@ Menu items and content tags use branch-scoped `sort_order` values for tree order
 
 ### Authorization
 
-Policy authorization is optional and follows host app policy registration.
+Every endpoint is authorized in this order:
 
-Register policies in your app and keep `contento.authorize_using_policies` enabled:
+1. a policy or gate registered by your application always decides, for guests too;
+2. without one, everyone can read the resources in `contento.authorization.public_read` (pages, menus, menu items, FAQs, modals, content tags, metadata, catalog images, and galleries);
+3. everything else (writes, mail forms, settings) requires the `manage-contento` ability.
+
+Define the ability for the users who manage the content:
 
 ```php
-use App\Models\Page;
-use App\Policies\PagePolicy;
+use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 
 public function boot(): void
 {
-    Gate::policy(Page::class, PagePolicy::class);
+    Gate::define('manage-contento', fn (User $user): bool => $user->isAdmin());
 }
 ```
 
-Controllers check authorization only when:
-- `contento.authorize_using_policies` is `true`
-- there is an authenticated user
-- a matching gate/policy definition exists
+Register a policy when a resource needs its own rules. Policy methods must accept a nullable user (`?User $user`) to allow guests:
+
+```php
+Gate::policy(Page::class, PagePolicy::class);
+```
+
+`contento.authorization` options:
+
+- `mode`: `enforce` rejects unauthorized requests with `403`. `log` only reports them as warnings, so that you can find what is missing before enforcing. Guests can never write or see hidden content, in either mode. The default is `log` and will become `enforce` in v1.0.0.
+- `manage_ability`: name of the ability, `manage-contento` by default.
+- `guards`: guards used to recognize the user on routes without an authentication middleware, `['sanctum']` by default.
+- `public_read`: keys of `contento.models` everyone can read.
+
+`contento.authorize_using_policies=false` turns the checks off. Use it only when middleware already protects every route.
+
+**Hidden content.** Inactive, unpublished, or out-of-range records are visible only to users with the manage ability. For everyone else the `exclude_*`, `all`, `filter=all`, `active`, and date filters never widen the result, and the detail endpoints return `404`.
+
+**Settings.** Without the manage ability, `GET /settings` returns only the settings listed in `contento.settings.public_keys` (`group.name`, or `group.*` for a whole group). List every key your public pages read: a published list replaces the default one.
 
 ## Testing
 

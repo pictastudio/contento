@@ -58,19 +58,15 @@ it('does not check authorization when authorize_using_policies is false', functi
     expect(true)->toBeTrue();
 })->group('policy');
 
-it('does not check authorization when no policy or gate definition is registered', function () {
-    config(['contento.authorize_using_policies' => true]);
+it('requires the manage ability when no policy or gate definition is registered', function () {
+    config(['contento.authorization.mode' => 'enforce']);
 
-    $user = new GenericUser(['id' => 1]);
+    controllerThatAuthorizes()->testAuthorize('viewAny', Setting::class);
 
-    actingAs($user);
+    actingAs(new GenericUser(['id' => 2]));
 
-    $controller = controllerThatAuthorizes();
-
-    $controller->testAuthorize('viewAny', Setting::class);
-
-    expect(true)->toBeTrue();
-})->group('policy');
+    controllerThatAuthorizes()->testAuthorize('viewAny', Setting::class);
+})->throws(AuthorizationException::class)->group('policy');
 
 it('uses update authorization when the settings post endpoint updates an existing record', function () {
     config(['contento.authorize_using_policies' => true]);

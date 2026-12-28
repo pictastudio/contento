@@ -63,6 +63,7 @@ class MenuController extends BaseController
     public function show(Menu $menu, IndexMenuRequest $request): JsonResource
     {
         $this->authorizeIfConfigured('view', $menu);
+        $this->ensureVisible($menu);
 
         return MenuResource::make(
             $menu->load($this->resolveIncludes($request->validated('include', [])))

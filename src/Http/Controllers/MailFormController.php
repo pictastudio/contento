@@ -46,6 +46,7 @@ class MailFormController extends BaseController
     public function show(MailForm $mailForm): JsonResource
     {
         $this->authorizeIfConfigured('view', $mailForm);
+        $this->ensureVisible($mailForm);
 
         return MailFormResource::make($mailForm);
     }

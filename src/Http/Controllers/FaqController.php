@@ -60,6 +60,7 @@ class FaqController extends BaseController
     public function show(Faq $faq): JsonResource
     {
         $this->authorizeIfConfigured('view', $faq);
+        $this->ensureVisible($faq);
 
         return FaqResource::make($faq);
     }

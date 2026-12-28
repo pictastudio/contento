@@ -2,6 +2,7 @@
 
 namespace PictaStudio\Contento\Http\Controllers;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\{AnonymousResourceCollection, JsonResource};
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
@@ -15,10 +16,9 @@ class SettingController extends BaseController
 {
     public function index(IndexSettingRequest $request): AnonymousResourceCollection
     {
-        $this->authorizeIfConfigured('viewAny', resolve_model('setting'));
-
         $validated = $request->validated();
         $settings = query('setting');
+        $this->restrictToReadableSettings($settings);
 
         $this->applyArrayFilters($settings, $validated, [
             'id' => 'id',
@@ -121,5 +121,35 @@ class SettingController extends BaseController
         $setting->delete();
 
         return response()->noContent();
+    }
+
+    /**
+     * Without full access only the settings listed in `contento.settings.public_keys` are returned.
+     */
+    private function restrictToReadableSettings(Builder $query): void
+    {
+        $setting = resolve_model('setting');
+
+        if ($this->access()->hasFullAccess('viewAny', $setting)) {
+            return;
+        }
+
+        $publicKeys = array_filter((array) config('contento.settings.public_keys', []), is_string(...));
+
+        if ($publicKeys === [] || !$this->access()->enforces()) {
+            $this->access()->reject('viewAny', $setting);
+
+            return;
+        }
+
+        $query->where(function (Builder $query) use ($publicKeys): void {
+            foreach ($publicKeys as $key) {
+                [$group, $name] = array_pad(explode('.', $key, 2), 2, '*');
+
+                $query->orWhere(fn (Builder $query) => $query
+                    ->where('group', $group)
+                    ->when($name !== '*', fn (Builder $query) => $query->where('name', $name)));
+            }
+        });
     }
 }
